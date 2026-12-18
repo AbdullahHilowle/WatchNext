@@ -38,3 +38,4 @@ Use the Node version in `.nvmrc`. After `npm ci`, install Gitleaks (on macOS, `b
 - `npm run scan` checks the committed history through HEAD for private paths and likely secrets, including files removed in later commits.
 - `npm run verify` runs type checks, lint, formatting, Vitest, a production build and Chromium tests on port 3210. Run this while editing to check work before committing.
 - The hook blocks direct updates to main. Push the checked-out feature branch with a clean working tree. The hook runs both commands and stops on the first failure. It also rejects tag pushes. Branch deletions other than main skip tests.
+- GitHub Actions runs **WatchNext checks** on pull requests into main, merge queues and main updates. It saves browser screenshots for seven days. Require a pull request and this check in GitHub branch rules to enforce it across clones.
