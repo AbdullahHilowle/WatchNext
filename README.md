@@ -30,3 +30,11 @@ Run `npm run check` for all three checks, then `npm run build` for a production 
 | `npm run format:check` | Consistent formatting without modifying files         |
 
 Use `npm run format` to apply Prettier locally.
+
+## Before sharing changes
+
+Use the Node version in `.nvmrc`. After `npm ci`, install Gitleaks (on macOS, `brew install gitleaks`) and run `npx playwright install chromium --only-shell`. For a fresh clone with no custom hook directory, enable the local hook with `git config --local core.hooksPath .githooks`.
+
+- `npm run scan` checks the committed history through HEAD for private paths and likely secrets, including files removed in later commits.
+- `npm run verify` runs type checks, lint, formatting, Vitest, a production build and Chromium tests on port 3210. Run this while editing to check work before committing.
+- The hook blocks direct updates to main. Push the checked-out feature branch with a clean working tree. The hook runs both commands and stops on the first failure. It also rejects tag pushes. Branch deletions other than main skip tests.

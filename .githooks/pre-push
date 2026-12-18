@@ -1,0 +1,19 @@
+#!/bin/sh
+set -eu
+# GUI clients may start without nvm or Homebrew on PATH.
+export PATH="${NVM_DIR:-$HOME/.nvm}/versions/node/v$(cat .nvmrc)/bin:/opt/homebrew/bin:$PATH"
+stop() { echo "WatchNext: $1" >&2; exit 1; }
+check=no
+while read -r source tip destination previous; do
+  [ "$destination" != refs/heads/main ] || stop "Use a feature branch and a pull request for main."
+  case "$tip" in *[!0]*) ;; *) continue ;; esac
+  case "$destination" in refs/heads/*) ;; *) stop "Only branch pushes are covered by this hook." ;; esac
+  [ "$tip" = "$(git rev-parse HEAD)" ] || stop "Check out the branch being pushed first."
+  check=yes
+done
+[ "$check" = yes ] || exit 0
+state=$(git status --porcelain --untracked-files=all)
+[ -z "$state" ] || stop "Commit or set aside local changes so tests cover the pushed code."
+command -v gitleaks >/dev/null || stop "Install Gitleaks first (brew install gitleaks)."
+npm run scan
+npm run verify
