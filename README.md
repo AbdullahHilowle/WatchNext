@@ -1,6 +1,6 @@
 # WatchNext
 
-WatchNext will suggest movies, anime and TV shows based on a title you enjoyed. This first milestone is a local landing page. No API keys or database are needed.
+WatchNext will suggest movies, anime and TV shows based on a title you enjoyed. This first milestone is a local landing page. No API keys or database are needed to view the landing page.
 
 ## Run locally
 
@@ -18,6 +18,10 @@ Open [localhost:3000](http://localhost:3000) or the URL printed by Next.js.
 - `src/app` contains App Router pages, shared layout and global styles. The root page is `page.tsx`.
 - `src/components` contains reusable UI, including the landscape illustration.
 - `src/lib/server` is reserved for server integrations.
+
+## Local database
+
+For the local Supabase setup, migrations, and TypeScript type generation, see [Supabase](supabase/README.md).
 
 ## Check a change
 

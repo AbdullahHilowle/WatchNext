@@ -17,7 +17,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "verify": "npm run check && npm test && npm run build && npm run test:e2e",
-    "scan": "node scripts/check-paths.mjs && gitleaks git --redact --log-opts=\"--full-history -m HEAD\" ."
+    "scan": "node scripts/check-paths.mjs && gitleaks git --redact --log-opts=\"--full-history -m HEAD\" .",
+    "db:types": "sh scripts/db-types.sh"
   },
   "dependencies": {
     "next": "^16.0.0",
