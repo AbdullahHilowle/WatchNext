@@ -43,3 +43,25 @@ Use the Node version in `.nvmrc`. After `npm ci`, install Gitleaks (on macOS, `b
 - `npm run verify` runs type checks, lint, formatting, Vitest, a production build and Chromium tests on port 3210. Run this while editing to check work before committing.
 - The hook blocks direct updates to main. Push the checked-out feature branch with a clean working tree. The hook runs both commands and stops on the first failure. It also rejects tag pushes. Branch deletions other than main skip tests.
 - GitHub Actions runs **WatchNext checks** on pull requests into main, merge queues and main updates. It saves browser screenshots for seven days. Require a pull request and this check in GitHub branch rules to enforce it across clones.
+
+## Run the test suites
+
+- **Unit** — Run `npm test` to check the rendered landing page heading with Vitest.
+- **Browser** — After installing Chromium as described above, run `npm run build && npm run test:e2e`. Playwright starts the production app on port 3210 and checks the response, title, heading and phone layout.
+- **Database** — With the local Supabase configuration and stack running on localhost, use Supabase CLI 3.7.0 from the repository root to run `supabase test db supabase/tests/database`. The pgTAP test checks that the API's `public` schema exists and rolls back its transaction. No database reset is needed.
+
+Run the database suite separately from `npm run verify`.
+
+If the CLI test image is unavailable, run the same test offline with Docker and Perl's `prove` in Bash or Zsh. This checks the SQL and TAP assertions independently of the CLI runner.
+
+```sh
+(
+  set -e
+  runner=$(mktemp)
+  trap 'rm -f "$runner"' EXIT
+  cat > "$runner" <<'SH'
+exec docker exec -i supabase_db_watchnext psql -XAtq -v ON_ERROR_STOP=1 -U postgres -d postgres < "$1"
+SH
+  prove --exec "sh $runner" supabase/tests/database/baseline.test.sql
+)
+```
