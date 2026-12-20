@@ -16,7 +16,8 @@
     "check": "npm run typecheck && npm run lint && npm run format:check",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "verify": "npm run check && npm test && npm run build && npm run test:e2e",
+    "check:client": "node scripts/check-client.mjs",
+    "verify": "npm run check && npm test && npm run build && npm run check:client && npm run test:e2e",
     "scan": "node scripts/check-paths.mjs && gitleaks git --redact --log-opts=\"--full-history -m HEAD\" .",
     "db:types": "sh scripts/db-types.sh"
   },
