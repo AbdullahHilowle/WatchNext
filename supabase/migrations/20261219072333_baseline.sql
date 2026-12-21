@@ -1,0 +1,1 @@
+-- Empty baseline: application tables and policies will be added in subsequent migrations.

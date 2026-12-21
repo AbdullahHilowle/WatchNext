@@ -1,0 +1,58 @@
+name: WatchNext
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: WatchNext checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - name: Install verified Gitleaks binary
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -fsSL --retry 3 https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o scanner.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  scanner.tar.gz" | sha256sum -c -
+          tar -xzf scanner.tar.gz gitleaks
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: npm run scan
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium --only-shell
+      - name: Verify app, browser bundle and Playwright
+        id: verify
+        # Synthetic values only. Detect accidental inlining without exposing credentials.
+        env:
+          TMDB_READ_TOKEN: watchnext-ci-tmdb-marker
+          SUPABASE_SECRET_KEY: watchnext-ci-supabase-marker
+        run: npm run verify
+      - uses: actions/upload-artifact@v6
+        if: always() && steps.verify.outcome != 'skipped'
+        with:
+          name: browser-screenshots
+          path: test-results/**/*.png
+          if-no-files-found: error
+          retention-days: 7
+      - uses: supabase/setup-cli@v3
+        with:
+          version: 3.7.0
+      - name: Test migrations and pgTAP on the runner's local database
+        env:
+          SUPABASE_TELEMETRY_DISABLED: '1'
+          SUPABASE_NO_UPDATE_NOTIFIER: '1'
+        run: |
+          supabase db start > /dev/null
+          supabase test db supabase/tests/database
